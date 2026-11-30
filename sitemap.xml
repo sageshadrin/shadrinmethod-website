@@ -183,4 +183,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/books/money-mindset/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/books/money-mindset/" />
   </url>
+  <url>
+    <loc>https://shadrinmethod.com/books/procrastination/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/books/procrastination/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/books/procrastination/" />
+  </url>
+  <url>
+    <loc>https://shadrinmethod.com/ru/books/procrastination/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/books/procrastination/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/books/procrastination/" />
+  </url>
 </urlset>
