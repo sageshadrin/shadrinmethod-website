@@ -78,3 +78,15 @@ Amazon Attribution uses a 14-day last-touch attribution model (not all sales are
 - GA4 Realtime verified all three events on 2026-11-03; re-test after tag activation to ensure outbound click events persist.
 - Check Amazon Attribution reporting after actual visitors follow the newly installed tags to assess attributed purchases, units and royalties where supported. Attribution events are not guaranteed to appear immediately.
 - Never equate clicks with confirmed book sales.
+
+## 2026-11-29 — Editorial pathway audit (draft, author review pending)
+
+- All six Overthinking articles in each of the EN/RU locales have an unobtrusive **in-body link** to their matching-language Overthinking book page as well as the existing post-article book feature.
+- Book-feature headings are tailored to each article's reader situation, without exposing how the practical method works.
+- Both Overthinking topic hubs now also link to their matching book landing page near the introduction; the existing six article choices and long-form content are retained.
+- EN and RU book pages now link to **all six** articles (formerly five).
+- The sixth article's references to the two-level procedure and named internal exercises have been replaced with high-level language, leaving the exercises in the book.
+- Existing source-query attribution in `assets/reader-journey.js` remains unchanged: valid article links to `/books/overthinking/` receive `from=<slug>&src_lang=en|ru`; booked Amazon links then use an **existing official Amazon Attribution URL** for the source where configured.
+- The code currently contains **13 official Overthinking Amazon Attribution source keys**, counting six articles per language and one direct book key, not nine as in the original 2026-11-03 section. The original section is historical, not a reflection of the latest state.
+- GA4 property and Measurement ID are configured in source. At this review, live report access via Windsor.ai GA4 is **not connected**, so real event counts and user-to-sale conversion could not be verified. Before declaring the tracking validated, connect the GA4 property via Windsor.ai, query event counts for `article_to_book`, `book_view_from_article`, and `book_to_amazon`, and separately check Amazon Attribution for actual qualified purchases. Clicks are not purchases.
+- No changes to the approved About Method copy were made; proposed editorial changes belong to a PR until author review.
