@@ -173,4 +173,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/resources/procrastination/small-tasks-instead-of-important-work/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/resources/procrastination/small-tasks-instead-of-important-work/" />
   </url>
+  <url>
+    <loc>https://shadrinmethod.com/books/money-mindset/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/books/money-mindset/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/books/money-mindset/" />
+  </url>
+  <url>
+    <loc>https://shadrinmethod.com/ru/books/money-mindset/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shadrinmethod.com/books/money-mindset/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shadrinmethod.com/ru/books/money-mindset/" />
+  </url>
 </urlset>
