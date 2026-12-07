@@ -19,6 +19,25 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def settle_images(page):
+    """Load and decode images before leaving a page, including lazy images."""
+    page.wait_for_load_state("load")
+    page.evaluate("""async () => {
+        const images = Array.from(document.images);
+        for (const img of images) img.loading = "eager";
+        await Promise.all(images.map(async img => {
+            try {
+                await img.decode();
+            } catch (error) {
+                throw new Error("Image decode failed: " + (img.currentSrc || img.src) + ": " + error);
+            }
+            if (!img.complete || img.naturalWidth <= 0) {
+                throw new Error("Image missing or invalid: " + (img.currentSrc || img.src));
+            }
+        }));
+    }""")
+
+
 def check():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="Optional system Chromium executable")
@@ -43,13 +62,14 @@ def check():
                 page = browser.new_page()
                 page.on("pageerror", lambda error: problems.append(str(error)))
                 page.on("console", lambda message: problems.append(message.text) if message.type == "error" else None)
-                page.on("requestfailed", lambda request: problems.append(f"Request failed: {request.url}"))
+                page.on("requestfailed", lambda request: problems.append(f"Request failed: {request.url}; {request.failure}; page={page.url}"))
                 page.on("response", lambda response: problems.append(f"HTTP {response.status}: {response.url}") if response.status >= 400 else None)
                 for width in [320, 375, 768, 1440]:
                     page.set_viewport_size({"width": width, "height": 900})
                     for route in routes:
                         response = page.goto(origin + route, wait_until="networkidle")
                         assert response.status == 200, route
+                        settle_images(page)
                         assert page.locator("h1").count() == 1, route
                         current_section = ("/ru/resources/" if route.startswith("/ru/resources/") else
                                            "/resources/" if route.startswith("/resources/") else
@@ -77,15 +97,20 @@ def check():
                         page.locator(".lang-switch").click()
                         page.wait_for_url(origin + other_locale)
                         assert urlsplit(page.url).path == other_locale
+                        settle_images(page)
                         page.goto(origin + route, wait_until="networkidle")
+                        settle_images(page)
                         # Click every navigation entry from each page at every viewport.
                         for destination in (["/ru" + x for x in NAV_ROUTES] if route.startswith("/ru/") else NAV_ROUTES):
                             page.locator(f'.nav-links a[href="{destination}"]').click()
                             page.wait_for_url(origin + destination)
                             assert urlsplit(page.url).path == destination
+                            settle_images(page)
                         results.append({"route": route, "width": width, "navigation": "passed", "keyboard": "passed"})
+                    print(f"PASS: viewport {width}px; {len(routes)} routes checked", flush=True)
                 page.emulate_media(reduced_motion="reduce")
                 page.goto(origin, wait_until="networkidle")
+                settle_images(page)
                 assert page.locator("html").evaluate("el => getComputedStyle(el).scrollBehavior") == "auto"
                 for href in ["#approach", "#top"]:
                     link = page.locator(f'a[href="{href}"]').first
@@ -93,7 +118,7 @@ def check():
                     link.click()
                     page.wait_for_url(origin + "/" + href)
                     assert page.locator(href).count() == 1
-                for asset in ["/favicon.ico", "/assets/favicon.svg", "/assets/site.css", "/assets/social-card.png"]:
+                for asset in ["/favicon.ico", "/assets/favicon.svg", "/assets/site.css", "/assets/social-card.png", "/assets/books/overthinking.jpg"]:
                     assert page.request.get(origin + asset).status == 200, asset
             finally:
                 browser.close()
