@@ -1,0 +1,27 @@
+name: IV-01 validation (no deploy)
+on:
+  push:
+    branches:
+      - 'review/iv-01-links-validation-2026-12-07'
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_site.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m venv /tmp/iv01-venv
+      - run: /tmp/iv01-venv/bin/pip install playwright==1.51.0
+      - run: /tmp/iv01-venv/bin/python -m playwright install --with-deps chromium
+      - run: /tmp/iv01-venv/bin/python scripts/check_browser.py
