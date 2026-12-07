@@ -32,7 +32,10 @@ def local_file(path):
 
 def check():
     errors = []
-    files = sorted(ROOT.rglob("*.html"))
+    verification = ROOT / "google5dd25087dda5ba1d.html"
+    if not verification.is_file() or verification.read_text().strip() != "google-site-verification: google5dd25087dda5ba1d.html":
+        errors.append("Google site verification file missing or changed")
+    files = sorted(file for file in ROOT.rglob("*.html") if file != verification)
     pages = {file: Page(file.read_text()) for file in files}
     links_checked = 0
     for file, page in pages.items():
@@ -126,9 +129,9 @@ def check():
                 elif parsed.scheme or parsed.netloc:
                     errors.append(f"{relative}: unsupported external link: {href}")
 
-        # Contextual internal link gate for Procrastination articles.
+        # Contextual internal link gate for all resource articles.
         # Avoid forcing a link count that encourages repetitive SEO links.
-        if re.fullmatch(r"(?:ru/)?resources/procrastination/[^/]+/index\.html", relative):
+        if re.fullmatch(r"(?:ru/)?resources/[^/]+/[^/]+/index\.html", relative):
             source = file.read_text()
             article = re.search(
                 r'<article\b[^>]*class="[^"]*article-prose[^"]*"[^>]*>(.*?)</article>',

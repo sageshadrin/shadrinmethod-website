@@ -25,8 +25,9 @@ def check():
     parser.add_argument("--screenshots", type=Path, help="Optional preview output directory")
     parser.add_argument("--axe", type=Path, help="Optional local axe-core axe.min.js")
     args = parser.parse_args()
+    verification = ROOT / "google5dd25087dda5ba1d.html"
     routes = ["/" + file.relative_to(ROOT).as_posix().removesuffix("index.html")
-              for file in sorted(ROOT.rglob("*.html"))]
+              for file in sorted(ROOT.rglob("*.html")) if file != verification]
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
