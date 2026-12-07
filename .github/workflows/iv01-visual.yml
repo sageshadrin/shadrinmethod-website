@@ -1,0 +1,55 @@
+name: IV-01 visual previews (no deploy)
+on:
+  push:
+    branches:
+      - 'review/iv-01-visual-2026-12-07'
+permissions:
+  contents: read
+jobs:
+  previews:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m venv /tmp/iv01-venv
+      - run: /tmp/iv01-venv/bin/pip install playwright==1.51.0
+      - run: /tmp/iv01-venv/bin/python -m playwright install --with-deps chromium
+      - run: |
+          /tmp/iv01-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from threading import Thread
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from functools import partial
+          from playwright.sync_api import sync_playwright
+          server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(Path.cwd())))
+          Thread(target=server.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{server.server_port}"
+          Path("iv01-previews").mkdir(exist_ok=True)
+          try:
+              with sync_playwright() as pw:
+                  browser = pw.chromium.launch()
+                  for lang, prefix in [("en", ""), ("ru", "/ru")]:
+                      for width in [375, 1440]:
+                          page = browser.new_page(viewport={"width":width,"height":900})
+                          route = prefix + "/resources/money-mindset/lowering-your-price/"
+                          response = page.goto(origin + route, wait_until="networkidle")
+                          assert response.status == 200, route
+                          page.evaluate("""async () => {for (const img of document.images) img.loading = "eager"; await Promise.all(Array.from(document.images, img => img.decode())); await document.fonts.ready;}""")
+                          assert page.locator("h1").count() == 1
+                          assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                          page.screenshot(path=f"iv01-previews/{lang}-{width}.png", full_page=True)
+                          print(f"CAPTURED {lang} {width}px: {page.locator('h1').inner_text()}", flush=True)
+                          page.close()
+                  browser.close()
+          finally:
+              server.shutdown()
+              server.server_close()
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: iv01-visual-previews
+          path: iv01-previews/*.png
+          retention-days: 1
+          if-no-files-found: error
